@@ -367,12 +367,15 @@
 		return headscalePreAuthKey;
 	}
 
-	export async function newPreAuthKey(userID: string, expiry: string, reusable: boolean, ephemeral: boolean): Promise<any> {
+	export async function newPreAuthKey(userID: string, expiry: string, reusable: boolean, ephemeral: boolean): Promise<string> {
 		// variables in local storage
 		let headscaleURL = localStorage.getItem('headscaleURL') || '';
 		let headscaleAPIKey = localStorage.getItem('headscaleAPIKey') || '';
 		// endpoint url for editing users
 		let endpointURL = '/api/v1/preauthkey';
+
+		let preAuthKeyResponse = new Response();
+		let preAuthKeyString = '';
 
 		await fetch(headscaleURL + endpointURL, {
 			method: 'POST',
@@ -389,7 +392,7 @@
 		})
 			.then((response) => {
 				if (response.ok) {
-					return response;
+					preAuthKeyResponse = response;
 				} else {
 					return response.text().then((text) => {
 						throw JSON.parse(text).message;
@@ -399,6 +402,12 @@
 			.catch((error) => {
 				throw error;
 			});
+		// headscale 0.28+ returns the full key only in this response; listing shows a masked prefix
+		await preAuthKeyResponse.json().then((data) => {
+			preAuthKeyString = data.preAuthKey.key;
+		});
+
+		return preAuthKeyString;
 	}
 
 	export async function removePreAuthKey(userID: string, preAuthKey: string): Promise<any> {
