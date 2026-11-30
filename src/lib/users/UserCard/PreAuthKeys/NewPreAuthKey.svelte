@@ -12,17 +12,36 @@
 	let expiry = minDate;
 	let reusable = false;
 	let ephemeral = false;
+	// full key from the create response; headscale only shows it in full once
+	let createdKey = '';
+	let copied = false;
+	const COPIED_LABEL_MS = 5000;
+	/** @type {ReturnType<typeof setTimeout> | undefined} */
+	let copiedTimer;
 
 	function NewPreAuthKeyAction() {
     let formattedDate = new Date(expiry).toISOString();
 		newPreAuthKey(user.id, formattedDate, reusable, ephemeral)
-			.then(() => {
-				newPreAuthKeyShow = false;
+			.then((key) => {
+				createdKey = key;
 				getPreauthKeysAction();
 			})
 			.catch((error) => {
 				$alertStore = error;
 			});
+	}
+
+	async function copyKeyAction() {
+		try {
+			await navigator.clipboard.writeText(createdKey);
+			copied = true;
+			// restart the timer so repeated clicks keep "Copied" for the full duration
+			clearTimeout(copiedTimer);
+			copiedTimer = setTimeout(() => (copied = false), COPIED_LABEL_MS);
+		} catch {
+			// navigator.clipboard is unavailable outside secure contexts (plain HTTP)
+			$alertStore = 'Copy failed (clipboard requires HTTPS); select the key and copy it manually';
+		}
 	}
 
   function getPreauthKeysAction() {
@@ -37,6 +56,22 @@
 </script>
 
 <div in:fade|global class="card-pending">
+	{#if createdKey}
+	<div class="w-full p-2">
+		<p class="mb-2 font-bold">Copy this key now. It will not be shown again.</p>
+		<div class="flex flex-wrap items-center gap-2">
+			<code class="border p-1 rounded select-all break-all">{createdKey}</code>
+			<button on:click={copyKeyAction} type="button" class="btn btn-sm btn-primary capitalize">{copied ? 'Copied' : 'Copy'}</button>
+			<button
+				on:click={() => {
+					newPreAuthKeyShow = false;
+				}}
+				type="button"
+				class="btn btn-sm btn-secondary capitalize">Done</button
+			>
+		</div>
+	</div>
+	{:else}
 	<form on:submit|preventDefault={NewPreAuthKeyAction}>
 		<table class="table table-compact w-full">
 			<tbody>
@@ -67,4 +102,5 @@
 			class="btn btn-sm m-1 btn-secondary capitalize">Cancel</button
 		>
 	</form>
+	{/if}
 </div>
