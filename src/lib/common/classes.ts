@@ -10,6 +10,7 @@ export class Device {
 	public subnetRoutes: string[] = [];
 	public user: User = new User();
 	public online?: boolean;
+	public expiry?: string | null;
 
 	public constructor(init?: Partial<Device>) {
 		Object.assign(this, init);

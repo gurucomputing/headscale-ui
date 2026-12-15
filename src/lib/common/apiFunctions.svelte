@@ -528,7 +528,7 @@
 	}
 
 	export async function removeDevice(deviceID: string): Promise<any> {
-		
+
 		// variables in local storage
 		let headscaleURL = localStorage.getItem('headscaleURL') || '';
 		let headscaleAPIKey = localStorage.getItem('headscaleAPIKey') || '';
@@ -538,6 +538,40 @@
 
 		await fetch(headscaleURL + endpointURL, {
 			method: 'DELETE',
+			headers: {
+				Accept: 'application/json',
+				Authorization: `Bearer ${headscaleAPIKey}`
+			}
+		})
+			.then((response) => {
+				if (response.ok) {
+					return response;
+				} else {
+					return response.text().then((text) => {
+						throw JSON.parse(text).message;
+					});
+				}
+			})
+			.catch((error) => {
+				throw error;
+			});
+	}
+
+	export async function setDeviceOnline(deviceID: string, online: boolean): Promise<any> {
+		// variables in local storage
+		let headscaleURL = localStorage.getItem('headscaleURL') || '';
+		let headscaleAPIKey = localStorage.getItem('headscaleAPIKey') || '';
+
+		// Headscale's reversible node expiry is used as a temporary offline switch:
+		// offline -> expire now; online -> clear expiry (disableExpiry=true).
+		// The node itself, its keys, IPs and name are left untouched.
+		let endpointURL = `/api/v1/node/${deviceID}/expire`;
+		if (online) {
+			endpointURL += '?disableExpiry=true';
+		}
+
+		await fetch(headscaleURL + endpointURL, {
+			method: 'POST',
 			headers: {
 				Accept: 'application/json',
 				Authorization: `Bearer ${headscaleAPIKey}`
