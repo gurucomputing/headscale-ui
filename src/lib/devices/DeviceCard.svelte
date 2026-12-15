@@ -6,6 +6,7 @@
 	import MoveDevice from './DeviceCard/MoveDevice.svelte';
 	import RemoveDevice from './DeviceCard/RemoveDevice.svelte';
 	import RenameDevice from './DeviceCard/RenameDevice.svelte';
+	import ToggleDeviceOnline from './DeviceCard/ToggleDeviceOnline.svelte';
 
 	export let device = new Device();
 	let cardExpanded = false;
@@ -87,6 +88,7 @@
 		</span>
 		<div class="grow w-full"><DeviceTags {device} /></div>
 		<div class="grow min-w-fit">
+			<ToggleDeviceOnline {device} />
 			<RemoveDevice {device} />
 			<button type="button">
 				{#if !cardExpanded}
