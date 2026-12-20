@@ -23,7 +23,7 @@
 
 <td>
 	{#if !deviceMoving}
-		{device.user.name}
+		{device.user.name.length > 1 ? device.user.name : device.user.email}
 		<!-- edit symbol -->
 		<button
 			on:click={() => {
